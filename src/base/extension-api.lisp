@@ -457,7 +457,10 @@
          (dref (locate-initial-definition object)))
     (declare (type dref dref))
     (unless (typep object 'dref)
-      (setf (slot-value dref 'origin) object))
+      (setf (slot-value dref 'origin)
+            (if (eq object %xref-dummy%)
+                (xref %xref-dummy-name% %xref-dummy-locative%)
+                object)))
     (canonicalize-dref dref)))
 
 (defsection @initial-definition (:title "Initial Definition")
@@ -487,9 +490,13 @@
       (define-lookup method (name locative-args) ...)
       ```"
   ;; DEFINE-LOOKUP currently boils down to defining a DREF* method.
-  (dref* (xref-name xref)
-         (xref-locative-type xref)
-         (xref-locative-args xref)))
+  (if (eq xref %xref-dummy%)
+      (dref* %xref-dummy-name%
+             (locative-type %xref-dummy-locative%)
+             (locative-args %xref-dummy-locative%))
+      (dref* (xref-name xref)
+             (xref-locative-type xref)
+             (xref-locative-args xref))))
 
 (defun locate-with-first-locator (object)
   "- _With locator

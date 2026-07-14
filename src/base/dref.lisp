@@ -400,9 +400,22 @@
          (with-locate-error-ignored
            (%locate object)))))
 
+(defvar %xref-dummy% (make-instance 'xref :name nil :locative nil))
+(defvar %xref-dummy-name%)
+(defvar %xref-dummy-locative%)
+
 (defun dref (name locative &optional (errorp t))
   "Shorthand for `(LOCATE (XREF NAME LOCATIVE) ERRORP)`."
-  (locate (xref name locative) errorp))
+  (if errorp
+      (locate (xref name locative) errorp)
+      ;; This avoids consing up an XREF unless a DREF is found, in
+      ;; which case the XREF is needed for its DREF-ORIGIN. This
+      ;; optimization significantly reduces consing in
+      ;; MAP-DEFINITIONS-OF-NAME (METHOD (T T T)) (and consequently
+      ;; DREF-APROPOS), which mostly misses.
+      (let ((%xref-dummy-name% name)
+            (%xref-dummy-locative% locative))
+        (locate %xref-dummy% errorp))))
 
 (define-condition resolve-error (error condition-context-mixin)
   ((dref :initarg :dref :reader resolve-error-dref)
