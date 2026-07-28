@@ -93,9 +93,9 @@
 ;;;                   LOCATIVE-TYPE-DIRECT-SUPERS LOCATIVE-TYPE-DIRECT-SUBS)
 ;;;
 ;;; E.g. READER -> (READER-DREF (METHOD-DREF) (METHOD) (ACCESSOR))
-(defvar *locative-type-to-class-info* (make-hash-table))
+(defvar *locative-type-to-class-info* (make-hash-table :test #'eq))
 
-(defvar *dref-class-to-locative-type* (make-hash-table))
+(defvar *dref-class-to-locative-type* (make-hash-table :test #'eq))
 
 (declaim (inline %locative-type-class-info))
 (defun %locative-type-class-info (locative-type)

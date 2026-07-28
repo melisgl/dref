@@ -295,7 +295,7 @@
             drefs)))))
 
 (defun matching-symbols (package-pred symbol-pred external-only)
-  (let ((h (make-hash-table)))
+  (let ((h (make-hash-table :test #'eq)))
     (dolist (package-1 (remove (find-package :keyword) (list-all-packages)))
       (when (funcall package-pred package-1)
         (if external-only

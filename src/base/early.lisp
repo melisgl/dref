@@ -82,7 +82,7 @@
 ;;;; Early DTYPEs
 
 (eval-when (:compile-toplevel :load-toplevel :execute)
-  (defvar *dtype-expanders* (make-hash-table)))
+  (defvar *dtype-expanders* (make-hash-table :test #'eq)))
 
 (defmacro define-dtype (name lambda-list &body body)
   "Like DEFTYPE, but it may expand into other DTYPEs.

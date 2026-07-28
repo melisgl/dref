@@ -239,10 +239,11 @@
   under EQUAL. Comparing like this makes most sense for
   [DREF][class]s. However, two [XREF][class]s different under XREF=
   may denote the same [DREF][class]s."
-  (and (equal (xref-name xref1)
-              (xref-name xref2))
-       (equal (xref-locative xref1)
-              (xref-locative xref2))))
+  (or (eq xref1 xref2)
+      (and (equal (xref-name xref1)
+                  (xref-name xref2))
+           (equal (xref-locative xref1)
+                  (xref-locative xref2)))))
 
 ;;; This also checks for EQUALness and not whether NAME is equivalent
 ;;; to the XREF-NAME of XREF (as in it would resolve to the same thing
