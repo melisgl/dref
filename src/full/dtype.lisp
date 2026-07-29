@@ -235,15 +235,15 @@
 
 (defun cover-dtype (dtype)
   (let ((cache *cover-dtype-cache*))
-    (when cache
-      (multiple-value-bind (value presentp) (gethash dtype cache)
-        (unless presentp
-          (let ((cover (order-locative-types (cover-dtype* dtype nil))))
-            (setq value (list (minimize-cover cover) cover))
-            (setf (gethash dtype cache) value)))
-        (values-list value)))
-    (let ((cover (order-locative-types (cover-dtype* dtype nil))))
-      (values (minimize-cover cover) cover))))
+    (if cache
+        (multiple-value-bind (value presentp) (gethash dtype cache)
+          (unless presentp
+            (let ((cover (order-locative-types (cover-dtype* dtype nil))))
+              (setq value (list (minimize-cover cover) cover))
+              (setf (gethash dtype cache) value)))
+          (values-list value))
+        (let ((cover (order-locative-types (cover-dtype* dtype nil))))
+          (values (minimize-cover cover) cover)))))
 
 ;;; Remove locative types from LOCATIVE-TYPES that need not be queried
 ;;; for with their exact locative type because they will be downcast
