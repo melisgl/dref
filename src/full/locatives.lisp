@@ -163,8 +163,9 @@
   "Refers to a global macro, typically defined with DEFMACRO, or to a
   [special operator][SPECIAL-OPERATOR-P FUNCTION].
 
-  MACRO references resolve to the MACRO-FUNCTION of their NAME or
-  signal RESOLVE-ERROR if that's NIL.")
+  MACRO references RESOLVE to the MACRO-FUNCTION of their NAME or
+  signal RESOLVE-ERROR if it's NIL or the definition cannot be LOCATEd
+  from it.")
 
 (define-locator macro ((fn function))
   (let ((name (function-name fn)))
@@ -181,8 +182,9 @@
   (%make-dref name macro))
 
 (defmethod resolve* ((dref macro-dref))
-  (or (macro-function (dref-name dref))
-      (resolve-error)))
+  (or (consistent-macro-definition (dref-name dref))
+      (resolve-error "The name of the definition cannot be recovered ~
+                      from the MACRO-FUNCTION object.")))
 
 (defmethod arglist* ((dref macro-dref))
   (nth-value-or* 1

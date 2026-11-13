@@ -905,8 +905,9 @@ based on the DOC-TYPE argument of CL:DOCUMENTATION.
     Refers to a global macro, typically defined with DEFMACRO, or to a
     special operator.
 
-    MACRO references resolve to the MACRO-FUNCTION of their NAME or
-    signal RESOLVE-ERROR if that's NIL.
+    MACRO references RESOLVE to the MACRO-FUNCTION of their NAME or
+    signal RESOLVE-ERROR if it's NIL or the definition cannot be LOCATEd
+    from it.
 
 - [locative] SYMBOL-MACRO
 

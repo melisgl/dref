@@ -140,7 +140,15 @@
   (let ((ref (xref 'setfed-macro 'macro)))
     (is (xref= (locate ref) ref)))
   (signals (resolve-error)
-    (resolve (xref 'function 'macro))))
+    (resolve (xref 'function 'macro)))
+  #+sbcl
+  (with-test ("inCONSISTENT-MACRO-DEFINITION")
+    (check-ref (dref 'sb-ext:truly-the 'macro)
+               'sb-ext:truly-the 'macro)
+    (let ((resolved (resolve (dref 'sb-ext:truly-the 'macro) nil)))
+      (when resolved
+        (check-ref (locate resolved)
+                   'sb-ext:truly-the 'macro)))))
 
 (deftest test-locate/symbol-macro ()
   (check-ref (dref 'my-smac 'symbol-macro) 'my-smac 'symbol-macro)

@@ -143,6 +143,11 @@
            ;; KLUDGE: CCL is mistaken about DECLARE.
            #+ccl (eq name 'declare))))
 
+(defun consistent-macro-definition (name)
+  (let ((fn (ignore-errors (macro-function name))))
+    (when (and fn (equal (function-name fn) name))
+      fn)))
+
 (defun symbol-macro-p (name)
   (and (symbolp name) (nth-value 1 (macroexpand name))))
 

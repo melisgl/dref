@@ -1189,8 +1189,9 @@ based on the `DOC-TYPE` argument of [`CL:DOCUMENTATION`][c5ae].
     Refers to a global macro, typically defined with [`DEFMACRO`][14cb], or to a
     [special operator][9a71].
 
-    `MACRO` references resolve to the [`MACRO-FUNCTION`][e924] of their `NAME` or
-    signal `RESOLVE-ERROR`([`0`][58ba] [`1`][7825]) if that's `NIL`.
+    `MACRO` references [`RESOLVE`][63b4] to the [`MACRO-FUNCTION`][e924] of their `NAME` or
+    signal `RESOLVE-ERROR`([`0`][58ba] [`1`][7825]) if it's `NIL` or the definition cannot be [`LOCATE`][8f19]d
+    from it.
 
 <a id="x-28MGL-PAX-3ASYMBOL-MACRO-20MGL-PAX-3ALOCATIVE-29"></a>
 
