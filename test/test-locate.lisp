@@ -354,7 +354,12 @@
   (signals (locate-error :pred "Bad arguments")
     (dref 'foo-r '(reader 1 2)))
   (is (eq (resolve (xref 'foo-r '(reader foo)))
-          (dref::find-method* 'foo-r () '(foo)))))
+          (dref::find-method* 'foo-r () '(foo))))
+  #+sbcl
+  (when (documentation 'sb-ext:package-locked-error-symbol 'function)
+    (is (not (null (docstring #'sb-ext:package-locked-error-symbol))))
+    (is (not (null (docstring (dref 'sb-ext:package-locked-error-symbol
+                                    'function)))))))
 
 (deftest test-locate/writer ()
   (check-ref (dref 'foo-w '(writer foo)) 'foo-w '(writer foo))

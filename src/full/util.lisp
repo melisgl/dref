@@ -214,17 +214,6 @@
 (defun function-name (function)
   (let* ((function (unencapsulated-function function))
          (name (%function-name function)))
-    #-abcl
-    (let ((kind (and (listp name)
-                     (= (length name) 2)
-                     (case (first name)
-                       ((macro-function :macro) 'macro)
-                       ((compiler-macro compiler-macro-function
-                                        :compiler-macro)
-                        'compiler-macro)))))
-      (if kind
-          (values (second name) kind)
-          name))
     #+abcl
     (cond ((atom name)
            name)
@@ -237,7 +226,21 @@
           ((not (eq (first name) 'setf))
            (first name))
           (t
-           name))))
+           name))
+    #-abcl
+    (let ((kind (and (listp name)
+                     (= (length name) 2)
+                     (case (first name)
+                       ((macro-function :macro) 'macro)
+                       ((compiler-macro compiler-macro-function
+                                        :compiler-macro)
+                        'compiler-macro)
+                       #+sbcl
+                       ((sb-kernel::condition-slot-reader)
+                        'condition-reader)))))
+      (if kind
+          (values (second name) kind)
+          name))))
 
 (defun %function-name (function)
   #+sbcl (sb-impl::%fun-name function)

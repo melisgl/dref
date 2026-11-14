@@ -364,7 +364,7 @@
                        from the function object.")))
 
 (defmethod docstring* ((dref function-dref))
-  (documentation* (fdefinition* (dref-function-name dref)) 'function))
+  (documentation* (dref-function-name dref) 'function))
 
 (defmethod source-location* ((dref function-dref))
   (let ((name (dref-function-name dref)))
