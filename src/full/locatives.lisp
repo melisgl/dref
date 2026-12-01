@@ -49,8 +49,8 @@
 
 (define-locative-type (variable &optional initform) ()
   """Refers to a global special variable.
-  INITFORM, or if not specified, the global value of the variable is
-  to be used for @PRESENTATION.
+  INITFORM is a @PRESENTATION-ARGUMENT to override the global value of
+  the variable.
 
   ```cl-transcript (:dynenv dref-std-env)
   (dref '*print-length* 'variable)
@@ -164,8 +164,8 @@
   [special operator][SPECIAL-OPERATOR-P FUNCTION].
 
   MACRO references RESOLVE to the MACRO-FUNCTION of their NAME or
-  signal RESOLVE-ERROR if it's NIL or the definition cannot be LOCATEd
-  from it.")
+  signal a RESOLVE-ERROR if it's NIL or the definition cannot be
+  LOCATEd from it.")
 
 (define-locator macro ((fn function))
   (let ((name (function-name fn)))
@@ -325,12 +325,16 @@
 
 (define-locative-type function ()
   "Refers to a global function, typically defined with DEFUN. The
-  @NAME must be a [function name][clhs]. It is also allowed to
-  reference GENERIC-FUNCTIONs as FUNCTIONs:
+  @NAME must be a [function name][clhs].
 
   ```cl-transcript (:dynenv dref-std-env)
-  (dref 'docstring 'function)
-  ==> #<DREF DOCSTRING FUNCTION>
+  (dref 'print 'function)
+  ==> #<DREF PRINT FUNCTION>
+  ```
+
+  ```cl-transcript (:dynenv dref-std-env)
+  (dref 'docstring* 'function)
+  ==> #<DREF DOCSTRING* GENERIC-FUNCTION>
   ```"
   (defclass function-dref (function-name-mixin)
     ()))
@@ -524,6 +528,7 @@
 
 ;;;; SETF-COMPILER-MACRO locative
 
+;;; FIXME: Should this inherit from SETF?
 (define-locative-type setf-compiler-macro (compiler-macro)
   "Refers to a compiler macro with a [setf function name][clhs].
 
@@ -739,8 +744,8 @@
                             symbol `(reader ,(first locative-args)))))
 
 (defun/auto accessor-slot-definition (dref)
-  "Return the SLOT-DEFINITION object corresponding to DREF, which may
-  denote a READER, a WRITER or an ACCESSOR."
+  "Return the CLOSER-MOP:SLOT-DEFINITION object corresponding to DREF,
+  which may denote a READER, a WRITER or an ACCESSOR."
   (nth-value-or-with-obj-or-def (dref 0)
     (accessor-slot-definition* dref)))
 
@@ -1291,7 +1296,7 @@
        ;; FIXME: This does not necessarily match the source text
        ;; because DEFSYSTEM's NAME is a designator, and we only have
        ;; the canonical form here. Also, spacing can differ, etc.
-       ;; Should we should search the file here?
+       ;; Should we should search the file?
        :snippet (format nil "defsystem ~S" (dref-name dref)))
       `(:error ,(format nil "ASDF system ~A doesn't contain ~
                             source location information."
@@ -1579,3 +1584,8 @@
   (locative-dref class)
   (symbol-locative-dref class)
   (lambda-dref class))
+
+
+;;; Disambiguate e.g. "an XREF" to the class.
+(define-locative-alias a type)
+(define-locative-alias an type)

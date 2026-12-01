@@ -56,7 +56,7 @@
   This can provide a speedup when multiple calls are made to
   DEFINITIONS or DREF-APROPOS within BODY.
 
-  Using this macro makes the promise that, during the [dynamic
+  The correctness of the caching requires that, during the [dynamic
   extent][clhs] of BODY, the following are unchanged:
 
   - the set of @DEFINITIONs of DTYPE,
@@ -225,7 +225,7 @@
 
   If SORT, the returned list is ordered according to SORT-REFERENCES.
 
-  Can be extended via MAP-REFERENCES-OF-TYPE and
+  Can be extended via MAP-DEFINITIONS-OF-TYPE and
   MAP-DEFINITIONS-OF-NAME."""
   (let ((locative-types (cover-dtype dtype))
         (char-test (if case-sensitive #'char= #'char-equal))
@@ -329,17 +329,17 @@
                      (note @sort-references-non-symbol
                        """Non-symbol named references go first and are
                        [sorted by the locative type][
-                       sort-locative-types] first, then by name and
-                       locative args."""
+                       sort-locative-types] first, then by their
+                       stringified XREF-NAME and XREF-LOCATIVE-ARGS."""
                        (format nil "1. ~A ~S ~S"
                                (locative-type-to-sort-key locative-type)
                                (xref-name reference)
                                (xref-locative-args reference)))
                      (note @sort-references-symbol
                        """Symbol-based references go after and are
-                       sorted by name first, then [by the
-                       locative-type][ sort-locative-types], finally
-                       by the locative args."""
+                       sorted by XREF-NAME first, then [by the
+                       locative type][ sort-locative-types], finally
+                       by XREF-LOCATIVE-ARGS."""
                        (format nil "2. ~S ~A ~S"
                                (xref-name reference)
                                (locative-type-to-sort-key locative-type)

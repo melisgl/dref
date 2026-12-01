@@ -86,3 +86,4 @@ SB-MANUAL does
 
 which is mostly fine, but DOCSTRING* now returns SB-IMPL as the
 package for al user-defined methods on CL:DOCUMENTATION, which is not.
+* TODO Separate TYPE from TYPE-SPECIFIER?

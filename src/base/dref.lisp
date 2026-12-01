@@ -74,7 +74,7 @@
   (setq *backend* backend))
 
 (defmacro with-backend ((backend) &body body)
-  "Like SETF BACKEND, but only change BACKEND during the dynamic
+  "Like SETF BACKEND, but change BACKEND only during the dynamic
   extent of BODY."
   `(let ((*backend* *backend*))
      (setf (backend) ,backend)
@@ -255,16 +255,16 @@
 (defclass dref (xref)
   ((name
     :reader dref-name
-    :documentation "The same as XREF-NAME, but only works on
+    :documentation "The same as XREF-NAME but works only on
     [DREF][class]s. Use it as a statement of intent.")
    (locative
     :reader dref-locative
-    :documentation "The same as XREF-LOCATIVE, but only works on
+    :documentation "The same as XREF-LOCATIVE but works only on
     [DREF][class]s. Use it as a statement of intent.")
    (origin
     :reader dref-origin
     :documentation """The object from which LOCATE constructed this
-    [DREF][class]. DREF-ORIGIN may have @PRESENTATION arguments, which
+    [DREF][class]. DREF-ORIGIN may have @PRESENTATION-ARGUMENTs, which
     are not included in LOCATIVE-ARGS as is the case with the INITFORM
     argument of the VARIABLE locative:
 
@@ -347,10 +347,9 @@
      (locate-error ())))
 
 (defun locate (object &optional (errorp t))
-  """Return a [DREF][class] representing the @DEFINITION of OBJECT.
+  """Return a DREF representing the @DEFINITION of OBJECT.
 
-  OBJECT must be a supported first-class object, a DREF, or an
-  [XREF][class]:
+  OBJECT must be a supported first-class object, a DREF, or an XREF:
 
   ```cl-transcript (:dynenv dref-std-env)
   (locate #'print)
@@ -433,10 +432,10 @@
 (declaim (ftype function resolve*))
 
 (defun resolve (object &optional (errorp t))
-  "If OBJECT is an [XREF][class], then return the first-class object
-  associated with its definition if any. Return OBJECT if it's not an
-  XREF. Thus, the value returned is never an XREF. The second return
-  value is whether resolving succeeded.
+  "If OBJECT is an XREF, return the first-class object associated with
+  its definition if any. Return OBJECT if it's not an XREF. Thus, the
+  value returned is never an XREF. The second return value is whether
+  resolving succeeded.
 
   ```cl-transcript (:dynenv dref-std-env)
   (resolve (dref 'print 'function))
@@ -449,8 +448,8 @@
   => T
   ```
 
-  If OBJECT is an XREF, and the definition for it cannot be LOCATEd,
-  then LOCATE-ERROR is signalled.
+  If OBJECT is an XREF, and the definition for it cannot be LOCATEd, a
+  LOCATE-ERROR is signalled.
 
   ```cl-transcript (:dynenv dref-std-env)
   (resolve (xref 'undefined 'variable))
@@ -459,7 +458,7 @@
   ```
 
   If there is a definition, but there is no first-class object
-  corresponding to it, then RESOLVE-ERROR is signalled or NIL is
+  corresponding to it, then a RESOLVE-ERROR is signalled or NIL is
   returned depending on ERRORP:
 
   ```cl-transcript (:dynenv dref-std-env)
@@ -473,10 +472,9 @@
   => NIL
   ```
 
-  RESOLVE is a partial inverse of LOCATE: if a [DREF][class] is
-  RESOLVEable, then LOCATEing the object it resolves to recovers the
-  DREF equivalent to the original (XREF= and of the same type but not
-  EQ).
+  RESOLVE is a partial inverse of LOCATE: if a DREF is RESOLVEable,
+  then LOCATEing the object it resolves to recovers the DREF
+  equivalent to the original (XREF= and of the same type but not EQ).
 
   Can be extended via RESOLVE*."
   (ensure-dref-loaded)
@@ -508,16 +506,16 @@
   (dref-locative-args function))
 
 (defun locative-type (locative)
-  "Return @LOCATIVE-TYPE of the @LOCATIVE LOCATIVE. This is the first
-  element of LOCATIVE if it's a list. If it's a symbol, it's that
-  symbol itself."
+  "Return the @LOCATIVE-TYPE of the @LOCATIVE LOCATIVE.
+  This is the first element of LOCATIVE if it's a list. If it's a
+  symbol, it's that symbol itself."
   (if (listp locative)
       (first locative)
       locative))
 
 (defun locative-args (locative)
-  "Return the REST of @LOCATIVE LOCATIVE if it's a list. If it's a symbol,
-  then return NIL. See @LOCATIVE."
+  "Return the REST of @LOCATIVE LOCATIVE if it's a list.
+  If it's a symbol, then return NIL. See @LOCATIVE."
   (if (listp locative)
       (rest locative)
       ()))
@@ -545,12 +543,12 @@
   (@name glossary-term)
   (@locative glossary-term)
   (@locative-type glossary-term)
-  (@presentation glossary-term))
+  (@presentation-argument glossary-term))
 
 (define-glossary-term @reference (:title "reference")
   "A reference is a @NAME plus a @LOCATIVE, and it identifies a
   possible definition. References are of class XREF. When a reference
-  is a [DREF][class], it may also be called a @DEFINITION.")
+  is a DREF, it may also be called a @DEFINITION.")
 
 (define-glossary-term @definition (:title "definition")
   "A definition is a @REFERENCE that identifies a concrete definition.
@@ -606,7 +604,7 @@
   Also, see LOCATIVE-TYPE, XREF-LOCATIVE-TYPE, DREF-LOCATIVE-TYPE,
   DREF-EXT::@DEFINING-LOCATIVE-TYPES.")
 
-(define-glossary-term @presentation (:title "presentation")
+(define-glossary-term @presentation-argument (:title "presentation argument")
   "@REFERENCEs may have arguments (see
   DREF-EXT::@DEFINING-LOCATIVE-TYPES) that do not affect the behaviour
   of LOCATE and the @BASIC-OPERATIONS, but which may be used for
@@ -624,10 +622,10 @@
   - a @LOCATIVE-TYPE such as [FUNCTION][locative], [TYPE][locative]
     and [CLHS][locative], or
 
-  - a full @LOCATIVE such as `(METHOD (NUMBER))` and `(CLHS SECTION)`,
-    or
+  - a compound @LOCATIVE such as `(METHOD (NUMBER))` and `(CLHS
+    SECTION)`, or
 
-  - NIL (the empty DTYPE) and T (that encompasses all
+  - NIL (the empty DTYPE) and T (which encompasses all
     LISP-LOCATIVE-TYPES), or
 
   - named with DEFINE-DTYPE (such as PSEUDO and TOP), or
@@ -794,8 +792,7 @@
 
 (defsection @basic-operations (:title "Basic Operations")
   "The following functions take a single argument, which may be a
-  [DREF][class], or an object denoting its own definition (see
-  LOCATE)."
+  [DREF][class] or an object denoting its own definition (see LOCATE)."
   (arglist function)
   (arglist-parameters function)
   (docstring function)
@@ -829,11 +826,19 @@
   "Return the arglist of the definition of OBJECT or NIL if the
   arglist cannot be determined.
 
-  The second return value indicates whether the arglist has been
-  found. As the second return value, :ORDINARY indicates an [ordinary
-  lambda list][clhs], :MACRO a [macro lambda list][clhs], :DEFTYPE a
-  [deftype lambda list][clhs], and :DESTRUCTURING a [destructuring
-  lambda list][clhs]. Other non-NIL values are also allowed.
+  The second return value indicates whether the arglist has been found
+  and its kind:
+
+  - :ORDINARY indicates an [ordinary lambda list][clhs],
+
+  - :MACRO a [macro lambda list][clhs],
+
+  - :DEFTYPE a [deftype lambda list][clhs], and
+
+  - :DESTRUCTURING a [destructuring lambda list][clhs].
+
+  Extensions via ARGLIST* are allowed to use other non-NIL values for
+  the second return value.
 
   ```cl-transcript (:dynenv dref-std-env)
   (arglist #'arglist)
@@ -901,10 +906,10 @@
 (declaim (ftype function docstring*))
 
 (defun docstring (object)
-  "Return the docstring from the definition of OBJECT.
+  "Return the docstring of the definition of OBJECT.
   As the second value, return the *PACKAGE* that was in effect when
   the docstring was installed or NIL if it cannot be determined (this
-  is used by PAX:DOCUMENT when determinining the
+  is used by PAX:DOCUMENT when determining the
   PAX::@PACKAGE-AND-READTABLE of docstrings). This function is similar
   in purpose to CL:DOCUMENTATION.
 

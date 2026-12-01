@@ -40,11 +40,10 @@
   SOURCE-LOCATION* was specialized on CLASS-DREF to demonstrate how
   this can be done for non-RESOLVEable locative types.
 
-  Classes have no arglist, so no ARGLIST* method is needed. In the
-  following, we describe the pieces in detail.")
+  In the following, we describe the pieces in detail.")
 
 (defsection @locative-type-hierarchy (:title "Locative Type Hierarchy")
-  "[Locative types][@LOCATIVE-TYPE] form their own hierarchy, that
+  "[Locative types][@LOCATIVE-TYPE] form their own hierarchy, which
   is only superficially similar to the Lisp CLASS hierarchy.
   [ check-lisp-and-pseudo-are-distinct function ][docstring]"
   (dref-class function)
@@ -255,10 +254,10 @@
           ((xxx :initform nil :accessor dummy-xxx))))
       ```
 
-      One may change name of `DUMMY-DREF`, specify superclasses and
-      add slots as with DEFCLASS. Behind the scenes, the DREF classes
-      of `L1` and `L2` are added automatically to the list of
-      superclasses.
+      In the DEFCLASS above, one may change a name other than
+      `DUMMY-DREF`, specify superclasses and add slots. Behind the
+      scenes, the DREF classes of `L1` and `L2` are added
+      automatically to the list of superclasses.
 
   Arguments:
 
@@ -410,6 +409,8 @@
   DTYPES.
 
   Also, see PAX::@LOCATIVE-ALIASES in PAX."""
+  (check-type alias symbol)
+  (check-locative-type locative-type)
   (check-docstring-only-body docstring)
   (let ((%xref (gensym "XREF")))
     `(eval-when (:compile-toplevel :load-toplevel :execute)
@@ -446,13 +447,9 @@
   "Internally, LOCATE finds an initial [DREF][class] of its OBJECT
   argument with a [lookup][define-lookup] or with a
   [locator][define-locator]. This initial DREF is then canonicalized
-  with a series of [casts][define-cast]. In more detail, the process
-  is as follows.
-
-  - If the OBJECT argument of LOCATE is a DREF, then it is returned
-    without processing.
-
-  Else, LOCATE first needs to find the initial definition."
+  with a series of [casts][define-cast]. In particular, if the OBJECT
+  argument of LOCATE is a DREF, it is returned without processing;
+  otherwise, LOCATE first needs to find the initial definition."
   (let* ((*locating-object* object)
          (dref (locate-initial-definition object)))
     (declare (type dref dref))
@@ -481,10 +478,10 @@
   "- _With direct
   lookup_
 
-      If OBJECT is an XREF, then the [lookup][define-lookup]
-      for (XREF-LOCATIVE-TYPE OBJECT) is invoked. For an XREF with the
-      locative `(METHOD (NUMBER))`, this would be the lookup
-      defined as
+      If OBJECT is an XREF, the [lookup][define-lookup] for
+      (XREF-LOCATIVE-TYPE OBJECT) is invoked. For an XREF with the
+      locative `(METHOD (NUMBER))`, this would be the lookup defined
+      as
 
       ```
       (define-lookup method (name locative-args) ...)
@@ -623,7 +620,7 @@
   "[lookups][define-lookup], [locators][define-locator] and
   [casts][define-cast] obey the following:
 
-  - The value returned must be either NIL or a DREF. Alternatively,
+  - The value returned must be either NIL or a DREF. Alternatively, a
     LOCATE-ERROR may be signalled.
 
   - If a DREF is returned, then its DREF-LOCATIVE-TYPE must be
@@ -759,10 +756,10 @@
   "Define a method of looking up @DEFINITIONs of LOCATIVE-TYPE
   with the given LOCATIVE-ARGS. Lookups are invoked by LOCATE when its
   OBJECT argument is an XREF with LOCATIVE-TYPE but it is not a DREF,
-  as in the case of `(DREF 'PRINT 'FUNCTION)`. When called, the
-  variables NAME and LOCATIVE-ARGS are bound to XREF-NAME and
-  XREF-LOCATIVE-ARGS of the XREF. LOCATIVE-ARGS is validated with
-  CHECK-LOCATIVE-ARGS before BODY is evaluated.
+  as in `(DREF 'PRINT 'FUNCTION)`. When called, the variables NAME and
+  LOCATIVE-ARGS are bound to XREF-NAME and XREF-LOCATIVE-ARGS of the
+  XREF. LOCATIVE-ARGS is validated with CHECK-LOCATIVE-ARGS before
+  BODY is evaluated.
 
   ```
   (define-lookup variable (name locative-args)
@@ -953,7 +950,7 @@
                       nil)))
 
 (defgeneric map-definitions-of-name (fn name locative-type)
-  (:documentation "Call FN with [DREF][class]s which can be LOCATEd
+  (:documentation "Call FN with [DREF][class]s that can be LOCATEd
   with an XREF with NAME, LOCATIVE-TYPE and some LOCATIVE-ARGS. The
   strange wording here is because there may be multiple ways (and thus
   XREFs) that refer to the same definition.

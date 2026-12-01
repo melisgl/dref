@@ -28,7 +28,7 @@
 (defun/auto dtypep (dref dtype)
   """See if DREF is of DTYPE.
 
-  - _[Atomic locatives][@locative]:_ If DTYPE is a @LOCATIVE-TYPE,
+  - _[Atomic locatives][@locative]_: If DTYPE is a @LOCATIVE-TYPE,
     then it matches definitions with that locative type and its
     locative subtypes.
 
@@ -50,7 +50,7 @@
       not checked even if having no arguments makes them
       [invalid][@locative].
 
-  - _[Compound locatives][@locative]:_ Locatives in their compound
+  - _[Compound locatives][@locative]_: Locatives in their compound
     form are validated and must match exactly (under EQUAL, as in
     XREF=).
 
@@ -68,9 +68,16 @@
       => NIL
       ```
 
+  - _Named DTYPEs_: DTYPE may be defined by DEFINE-DTYPE:
+
+      ```cl-transcript (:dynenv dref-std-env)
+      (dtypep (locate #'car) 'top)
+      => T
+      ```
+
   - DTYPE may be constructed with [AND][type], [OR][type] and
-    [NOT][type] from Lisp types, locative types, full locatives and
-    named DTYPEs:
+    [NOT][type] from locative types, compound locatives and named
+    DTYPEs:
 
       ```cl-transcript (:dynenv dref-std-env)
       (dtypep (dref 'locate-error 'condition) '(or condition class))
@@ -87,14 +94,7 @@
       => T
       ```
 
-  - For `(SATISFIES PRED)`, the predicate PRED is funcalled with DREF.
-
-  - DTYPE may be named by DEFINE-DTYPE:
-
-      ```cl-transcript (:dynenv dref-std-env)
-      (dtypep (locate #'car) 'top)
-      => T
-      ```"""
+  - For `(SATISFIES PRED)`, the predicate PRED is funcalled with DREF."""
   (declare (type dref dref))
   (let* ((d-name (dref-name dref))
          (d-locative (dref-locative dref))
