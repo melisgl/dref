@@ -990,10 +990,8 @@
   (:documentation "To extend ARGLIST, specialize OBJECT on a normal
   Lisp type or on a subclass of [DREF][class].
 
-  ARGLIST first calls ARGLIST* with its OBJECT argument. If that
-  doesn't work (i.e. the second value returned is NIL), then it calls
-  ARGLIST* with OBJECT either RESOLVEd (if it's a DREF) or LOCATEd (if
-  it's not a DREF).
+  ARGLIST calls ARGLIST* via NTH-VALUE-OR-WITH-OBJ-OR-DEF on its
+  OBJECT argument, using the second return value.
 
   - The default method returns NIL, NIL.
 
@@ -1015,9 +1013,10 @@
     (values-list (definition-property dref 'arglist))))
 
 (defgeneric arglist-parameters* (arglist arglist-type)
-  (:documentation "To extend ARGLIST-PARAMETERS*, EQL-specialize
-  ARGLIST-TYPE on, say, :BOA (see [BOA lambda lists][clhs]. This must
-  be done if ARGLIST* is extended to return an unsupported value.
+  (:documentation "To extend ARGLIST-PARAMETERS, EQL-specialize
+  ARGLIST-TYPE of ARGLIST-PARAMETERS* on, say, :BOA (see [BOA lambda
+  lists][clhs]). This must be done if ARGLIST* is extended to return
+  an unsupported value.
 
   This function is for extension only. Do not call it directly."))
 
@@ -1025,10 +1024,8 @@
   (:documentation "To extend DOCSTRING, specialize OBJECT on a normal
   Lisp type or on a subclass of [DREF][class].
 
-  DOCSTRING first calls DOCSTRING* with its OBJECT argument. If that
-  doesn't work (i.e. NIL is returned), then it calls DOCSTRING* with
-  OBJECT either RESOLVEd (if it's a DREF) or LOCATEd (if it's not a
-  DREF).
+  DOCSTRING calls DOCSTRING* via NTH-VALUE-OR-WITH-OBJ-OR-DEF on its
+  OBJECT argument, using the first return value.
 
   - The default method returns NIL.
 
@@ -1096,10 +1093,9 @@
   (:documentation "To extend SOURCE-LOCATION, specialize OBJECT on a
   normal Lisp type or on a subclass of [DREF][class].
 
-  SOURCE-LOCATION first calls SOURCE-LOCATION* with its OBJECT
-  argument. If that doesn't work (i.e. NIL or `(:ERROR <MESSAGE>)` is
-  returned), then it calls SOURCE-LOCATION* with OBJECT either
-  RESOLVEd (if it's a DREF) or LOCATEd (if it's not a DREF).
+  SOURCE-LOCATION calls SOURCE-LOCATION* via
+  NTH-VALUE-OR-WITH-OBJ-OR-DEF. If SOURCE-LOCATION* returns NIL
+  or `(:ERROR <MESSAGE>)`, NTH-VALUE-OR-WITH-OBJ-OR-DEF continues.
 
   SOURCE-LOCATION returns the last of the `(:ERROR <MESSAGE>)`s
   encountered or a generic error message if only NILs were returned.

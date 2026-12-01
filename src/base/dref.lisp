@@ -798,27 +798,43 @@
   (docstring function)
   (source-location function))
 
-;;; FIXME: What about non-DREF XREFs?
 (defmacro nth-value-or-with-obj-or-def ((obj nth-value) &body body)
-  "Evaluate BODY. If its NTH-VALUE is NIL, evaluate it again with OBJ
-  bound to a RESOLVEd object (if OBJ was a definition) or a
-  definition (if OBJ was not a definition). This is intended for
-  implementing new operations with the fallback mechanism of ARGLIST*,
-  DOCSTRING* and SOURCE-LOCATION*."
+  "Evaluate BODY with OBJ (a SYMBOL) locally bound to a DREF or a
+  resolved object in some order until its NTH-VALUE is non-NIL. This
+  is intended for implementing new operations with the fallback
+  mechanism of ARGLIST*, DOCSTRING* and SOURCE-LOCATION*.
+
+  1. If OBJ's value is an XREF, then the corresponding definition is
+     LOCATEd. If there is no such definition, then the processing ends
+     and NIL is returned. Else, OBJ is locally bound to that
+     definition and the processing continues.
+
+  2. BODY is evaluated with the current value of OBJ. If the returned
+     NTH-VALUE is non-NIL, then processing ends and all values are
+     returned.
+
+  3. Else, BODY is evaluated again with OBJ bound to a RESOLVEd
+     object (if OBJ was a definition) or a LOCATEd definition (if OBJ
+     was not a definition).
+
+  Thus, BODY may be evaluated 0, 1 or 2 times."
+  (check-type obj symbol)
   (let ((%body (gensym "BODY"))
         (%obj (gensym "OBJ")))
     `(flet ((,%body (,obj) ,@body))
        (let ((,%obj ,obj))
-         (nth-value-or* ,nth-value
-           (,%body ,%obj)
-           (if (typep ,%obj 'dref)
-               (handler-case
-                   (let ((,%obj (resolve ,%obj)))
-                     (,%body ,%obj))
-                 (resolve-error ()))
-               (let ((,%obj (locate ,%obj nil)))
-                 (when ,%obj
-                   (,%body ,%obj)))))))))
+         (when (or (not (typep ,%obj 'xref))
+                   (setq ,%obj (locate ,%obj nil)))
+           (nth-value-or* ,nth-value
+             (,%body ,%obj)
+             (if (typep ,%obj 'dref)
+                 (handler-case
+                     (let ((,%obj (resolve ,%obj)))
+                       (,%body ,%obj))
+                   (resolve-error ()))
+                 (let ((,%obj (locate ,%obj nil)))
+                   (when ,%obj
+                     (,%body ,%obj))))))))))
 
 (declaim (ftype function arglist*))
 

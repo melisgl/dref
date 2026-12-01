@@ -1,7 +1,8 @@
 (in-package :dref-test)
 
 (deftest test-util ()
-  (test-has-setf-p))
+  (test-has-setf-p)
+  (test-nth-value-or-with-obj-or-def))
 
 (deftest test-has-setf-p ()
   (is (null (dref::has-setf-p 'undefined)))
@@ -11,6 +12,18 @@
   (is (dref::has-setf-p 'setf-gf))
   (is (null (dref::has-setf-p 'defun)))
   (is (dref::has-setf-p 'long-setf)))
+
+(deftest test-nth-value-or-with-obj-or-def ()
+  (with-test ("xref")
+    (let ((obj (xref 'print 'function))
+          (tried ()))
+      (dref-ext:nth-value-or-with-obj-or-def (obj 0)
+        (push obj tried)
+        nil)
+      (setq tried (nreverse tried))
+      (is (= (length tried) 2))
+      (is (typep (first tried) 'dref))
+      (is (typep (second tried) 'function)))))
 
 
 (deftest test-definitions ()

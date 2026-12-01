@@ -2443,10 +2443,8 @@ macros.
     To extend [`ARGLIST`][e6bd], specialize `OBJECT` on a normal
     Lisp type or on a subclass of [`DREF`][d930].
 
-    `ARGLIST` first calls `ARGLIST*` with its `OBJECT` argument. If that
-    doesn't work (i.e. the second value returned is `NIL`), then it calls
-    `ARGLIST*` with `OBJECT` either [`RESOLVE`][63b4]d (if it's a [`DREF`][d930]) or [`LOCATE`][8f19]d (if
-    it's not a [`DREF`][d930]).
+    `ARGLIST` calls `ARGLIST*` via [`NTH-VALUE-OR-WITH-OBJ-OR-DEF`][c497] on its
+    `OBJECT` argument, using the second return value.
 
     - The default method returns `NIL`, `NIL`.
 
@@ -2466,9 +2464,10 @@ macros.
 
 - \[generic-function\] **ARGLIST-PARAMETERS\*** *ARGLIST ARGLIST-TYPE*
 
-    To extend [`ARGLIST-PARAMETERS`][b123]*, [`EQL`][38a2]-specialize
-    `ARGLIST-TYPE` on, say, :BOA (see [BOA lambda lists][830e]. This must
-    be done if `ARGLIST`* is extended to return an unsupported value.
+    To extend [`ARGLIST-PARAMETERS`][b123], [`EQL`][38a2]-specialize
+    `ARGLIST-TYPE` of `ARGLIST-PARAMETERS*` on, say, :BOA (see [BOA lambda
+    lists][830e]). This must be done if [`ARGLIST*`][0a96] is extended to return
+    an unsupported value.
 
     This function is for extension only. Do not call it directly.
 
@@ -2479,10 +2478,8 @@ macros.
     To extend [`DOCSTRING`][affc], specialize `OBJECT` on a normal
     Lisp type or on a subclass of [`DREF`][d930].
 
-    `DOCSTRING` first calls `DOCSTRING*` with its `OBJECT` argument. If that
-    doesn't work (i.e. `NIL` is returned), then it calls `DOCSTRING*` with
-    `OBJECT` either [`RESOLVE`][63b4]d (if it's a [`DREF`][d930]) or [`LOCATE`][8f19]d (if it's not a
-    [`DREF`][d930]).
+    `DOCSTRING` calls `DOCSTRING*` via [`NTH-VALUE-OR-WITH-OBJ-OR-DEF`][c497] on its
+    `OBJECT` argument, using the first return value.
 
     - The default method returns `NIL`.
 
@@ -2493,7 +2490,7 @@ macros.
           docstring and package, then these are returned by `DOCSTRING*`.
 
         - *Definition default*: The [`DEFINITION-PROPERTY`][5f91] with indicator
-          `DOCSTRING` of the `LOCATE`d definition of `OBJECT` provides
+          `DOCSTRING` of the [`LOCATE`][8f19]d definition of `OBJECT` provides
           defaults for the docstring and/or the package, whichever are
           `NIL`. These can be set for example as
 
@@ -2525,10 +2522,9 @@ macros.
     To extend [`SOURCE-LOCATION`][32da], specialize `OBJECT` on a
     normal Lisp type or on a subclass of [`DREF`][d930].
 
-    `SOURCE-LOCATION` first calls `SOURCE-LOCATION*` with its `OBJECT`
-    argument. If that doesn't work (i.e. `NIL` or `(:ERROR <MESSAGE>)` is
-    returned), then it calls `SOURCE-LOCATION*` with `OBJECT` either
-    [`RESOLVE`][63b4]d (if it's a [`DREF`][d930]) or [`LOCATE`][8f19]d (if it's not a [`DREF`][d930]).
+    `SOURCE-LOCATION` calls `SOURCE-LOCATION*` via
+    [`NTH-VALUE-OR-WITH-OBJ-OR-DEF`][c497]. If `SOURCE-LOCATION*` returns `NIL`
+    or `(:ERROR <MESSAGE>)`, `NTH-VALUE-OR-WITH-OBJ-OR-DEF` continues.
 
     `SOURCE-LOCATION` returns the last of the `(:ERROR <MESSAGE>)`s
     encountered or a generic error message if only `NIL`s were returned.
@@ -2551,11 +2547,25 @@ macros.
 
 - \[macro\] **NTH-VALUE-OR-WITH-OBJ-OR-DEF** *(OBJ NTH-VALUE) \&BODY BODY*
 
-    Evaluate `BODY`. If its `NTH-VALUE` is `NIL`, evaluate it again with `OBJ`
-    bound to a [`RESOLVE`][63b4]d object (if `OBJ` was a definition) or a
-    definition (if `OBJ` was not a definition). This is intended for
-    implementing new operations with the fallback mechanism of [`ARGLIST`][e6bd]*,
-    [`DOCSTRING`][affc]* and [`SOURCE-LOCATION*`][444d].
+    Evaluate `BODY` with `OBJ` (a [`SYMBOL`][e5af]) locally bound to a [`DREF`][d930] or a
+    resolved object in some order until its `NTH-VALUE` is non-`NIL`. This
+    is intended for implementing new operations with the fallback
+    mechanism of [`ARGLIST`][e6bd]*, [`DOCSTRING`][affc]* and [`SOURCE-LOCATION*`][444d].
+
+    1. If `OBJ`'s value is an [`XREF`][1538], then the corresponding definition is
+       [`LOCATE`][8f19]d. If there is no such definition, then the processing ends
+       and `NIL` is returned. Else, `OBJ` is locally bound to that
+       definition and the processing continues.
+
+    2. `BODY` is evaluated with the current value of `OBJ`. If the returned
+       `NTH-VALUE` is non-`NIL`, then processing ends and all values are
+       returned.
+
+    3. Else, `BODY` is evaluated again with `OBJ` bound to a [`RESOLVE`][63b4]d
+       object (if `OBJ` was a definition) or a `LOCATE`d definition (if `OBJ`
+       was not a definition).
+
+    Thus, `BODY` may be evaluated 0, 1 or 2 times.
 
 <a id="x-28DREF-EXT-3A-40DEFINITION-PROPERTIES-20MGL-PAX-3ASECTION-29"></a>
 
@@ -3299,6 +3309,8 @@ the details, see the Elisp function `slime-goto-source-location`.
 [c340]: #x-28DREF-3APSEUDO-LOCATIVE-TYPES-20FUNCTION-29 "DREF:PSEUDO-LOCATIVE-TYPES FUNCTION"
 
 [c479]: #x-28CONDITION-20MGL-PAX-3ALOCATIVE-29 "CONDITION MGL-PAX:LOCATIVE"
+
+[c497]: #x-28DREF-EXT-3ANTH-VALUE-OR-WITH-OBJ-OR-DEF-20MGL-PAX-3AMACRO-29 "DREF-EXT:NTH-VALUE-OR-WITH-OBJ-OR-DEF MGL-PAX:MACRO"
 
 [c575]: http://www.lispworks.com/documentation/HyperSpec/Body/f_cmp_ma.htm "COMPILER-MACRO-FUNCTION (MGL-PAX:CLHS FUNCTION)"
 
