@@ -195,7 +195,9 @@ Finally, existing definitions can be queried with [`DEFINITIONS`][e196] and
 -->  #<DREF ARGLIST* (METHOD (MACRO-DREF))>
 -->  #<DREF ARGLIST* (METHOD (METHOD-DREF))>
 -->  #<DREF ARGLIST* (METHOD (SETF-DREF))>
--->  #<DREF ARGLIST* (METHOD (TYPE-DREF))> #<DREF ARGLIST* (METHOD (DREF))>
+-->  #<DREF ARGLIST* (METHOD (TYPE-DREF))>
+-->  #<DREF ARGLIST* (METHOD (FOREIGN-TYPE-DREF))>
+-->  #<DREF ARGLIST* (METHOD (DREF))>
 -->  #<DREF ARGLIST* (METHOD (MGL-PAX::GO-DREF))>
 -->  #<DREF ARGLIST* (METHOD (T))>
 -->  #<DREF ARGLIST* (UNKNOWN
@@ -1506,6 +1508,35 @@ based on the `DOC-TYPE` argument of [`CL:DOCUMENTATION`][c5ae].
 
     Also, see [`DEFSTRUCT*`][1281].
 
+<a id="x-28DREF-3AFOREIGN-TYPE-20MGL-PAX-3ALOCATIVE-29"></a>
+
+- \[locative\] **FOREIGN-TYPE** *\&OPTIONAL KIND*
+
+    Refers to a foreign type in the host implementation's FFI. `KIND` may
+    be `NIL` (the default, for plain or typedef-like foreign types) or one
+    of `:STRUCT`, `:UNION`, and `:ENUM`.
+
+    > **Warning**: This is an experimental feature.
+
+    Currently, only SBCL (`SB-ALIEN`) is supported.
+
+    - Most foreign types (including all defined with
+      `SB-ALIEN:DEFINE-ALIEN-TYPE`) have no arglists; and [`ARGLIST`][e6bd] returns
+      `NIL`, `NIL` for them. Some built-in types do have arglists and
+      `ARGLIST` supports them:
+
+        ```common-lisp
+        (arglist (dref 'sb-alien:integer 'foreign-type))
+        => (&OPTIONAL (SB-ALIEN::BITS SB-VM:N-WORD-BITS))
+        => :DEFTYPE
+        ```
+
+    - [`DOCSTRING`][affc] returns the [`DOCUMENTATION`][c5ae] of the foreign type. Note that
+      SBCL supports docstrings and `DOCUMENTATION` for alien types only
+      since 2.6.12.
+
+    - [`SOURCE-LOCATION`][32da] is implemented.
+
 <a id="x-28DECLARATION-20MGL-PAX-3ALOCATIVE-29"></a>
 
 - \[locative\] **DECLARATION**
@@ -1620,19 +1651,21 @@ based on the `DOC-TYPE` argument of [`CL:DOCUMENTATION`][c5ae].
     This locative type allows PAX to work in a limited way with
     definition types it doesn't know. `UNKNOWN` definitions come from
     [`DEFINITIONS`][e196], which uses `SWANK/BACKEND:FIND-DEFINITIONS`. The
-    following examples show PAX stuffing the Swank
-    dspec `(:DEFINE-ALIEN-TYPE DOUBLE-FLOAT)` into an [`UNKNOWN`][a951] locative
-    on SBCL.
+    following examples show PAX stuffing the Swank `:DEFOPTIMIZER` and
+    [`DECLAIM`][ebea] dspecs into an [`UNKNOWN`][a951] locative on SBCL.
 
     ```common-lisp
-    (definitions 'double-float)
-    ==> (#<DREF DOUBLE-FLOAT CLASS>
-    -->  #<DREF DOUBLE-FLOAT (UNKNOWN (:DEFINE-ALIEN-TYPE DOUBLE-FLOAT))>)
+    (dref:definitions 'print)
+    ==> (#<DREF PRINT FUNCTION>
+    -->  #<DREF PRINT (UNKNOWN (:DEFOPTIMIZER PRINT SB-C:DERIVE-TYPE))>
+    -->  #<DREF PRINT (UNKNOWN
+    -->                (DECLAIM PRINT
+    -->                         SB-C:DEFKNOWN))>)
     ```
 
     ```common-lisp
-    (dref 'double-float '(unknown (:define-alien-type double-float)))
-    ==> #<DREF DOUBLE-FLOAT (UNKNOWN (:DEFINE-ALIEN-TYPE DOUBLE-FLOAT))>
+    (dref 'print '(unknown (:defoptimizer print sb-c:derive-type)))
+    ==> #<DREF PRINT (UNKNOWN (:DEFOPTIMIZER PRINT SB-C:DERIVE-TYPE))>
     ```
 
     [`ARGLIST`][e6bd] and [`DOCSTRING`][affc] return `NIL` for `UNKNOWN`s, but [`SOURCE-LOCATION`][32da]

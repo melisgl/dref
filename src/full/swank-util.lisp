@@ -168,6 +168,7 @@
       (structure (swank-structure-dspec name))
       (condition (swank-condition-dspec name))
       (package (swank-package-dspec name))
+      (foreign-type (swank-foreign-type-dspec name (first args)))
       ;; Reverse DSPEC-TO-DEFINITION's catch-all mechanism.
       (unknown (first args))
       (t
@@ -344,6 +345,14 @@
   :allegro `(:type ,name)
   (:or :ccl :cmucl) `(class ,name))
 
+(define-dspec swank-foreign-type-dspec (name kind)
+  #+sbcl :sbcl
+  #+sbcl `(:define-alien-type ,name ,(ecase kind
+                                       ((nil) nil)
+                                       ((:struct) 'sb-alien:struct)
+                                       ((:union) 'sb-alien:union)
+                                       ((:enum) 'sb-alien:enum))))
+
 (define-dspec swank-package-dspec (name)
   ;; These don't currently seem to have definitions for packages, so
   ;; the dspec is just a guess.
@@ -370,6 +379,7 @@
   (let ((setf-name `(setf ,name)))
     (or (package-dspec-to-definition dspec)
         (method-dspec-to-definition name dspec)
+        (foreign-type-dspec-to-definition dspec)
         ;; Handle the symbol-based cases where the DPSEC is unique and
         ;; easy.
         (when (or (symbolp name) (listp name))
@@ -446,6 +456,21 @@
           (let ((name (second dspec))
                 (locative `(method ,@qualifiers ,specializers)))
             (dref name locative)))))))
+
+(defun foreign-type-dspec-to-definition (dspec)
+  #-sbcl
+  (declare (ignore dspec))
+  #+sbcl
+  (if (and (listp dspec)
+           (= 3 (length dspec))
+           (member (first dspec) '(:define-alien-type)))
+      (dref (second dspec) `(foreign-type ,(ecase (third dspec)
+                                             ((nil) nil)
+                                             ((sb-alien:struct) :struct)
+                                             ((sb-alien:union) :union)
+                                             ((sb-alien:enum) :enum))))
+      nil))
+
 
 ;;; Non-spliced:
 ;;;

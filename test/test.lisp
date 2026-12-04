@@ -34,9 +34,18 @@
                   `(,(xref 'my-smac 'symbol-macro)))
   (check-ref-sets (definitions 'foo2) (list (xref 'foo2 'function)))
   (with-failure-expected ((alexandria:featurep :clisp))
-    (check-ref-sets (definitions 'foo) (list (xref 'foo 'function)
-                                             (xref 'foo 'class)
-                                             (xref 'foo 'compiler-macro)))
+    (check-ref-sets (definitions 'foo)
+                    (list (xref 'foo 'function)
+                          (xref 'foo 'class)
+                          (xref 'foo 'compiler-macro)
+                          #+sbcl
+                          (xref 'foo 'foreign-type)
+                          #+sbcl
+                          (xref 'foo '(foreign-type :struct))
+                          #+sbcl
+                          (xref 'foo '(foreign-type :union))
+                          #+sbcl
+                          (xref 'foo '(foreign-type :enum))))
     (check-ref-sets (definitions 'dref) (list (dref 'dref 'function)
                                               (dref 'dref 'package)
                                               (xref "dref" 'asdf:system)
@@ -206,6 +215,7 @@
   (test-arglist/method)
   (test-arglist/type)
   (test-arglist/class)
+  (test-arglist/foreign-type)
   (test-arglist/locative)
   (test-arglist/symbol-locative)
   (test-arglist/lambda))
@@ -328,6 +338,15 @@
         (eq (first *) '&optional)
         (eq * :deftype))))
 
+(deftest test-arglist/foreign-type ()
+  #+sbcl
+  (progn
+   (is (match-values (arglist (dref 'foo 'foreign-type))
+         (equal * nil)))
+   (is (match-values (arglist (dref 'sb-alien:integer 'foreign-type))
+         (equal * '(&optional (sb-alien::bits sb-vm:n-word-bits)))
+         (eq * :deftype)))))
+
 (deftest test-arglist/locative ()
   (is (match-values (arglist (dref 'loc-with-args 'locative))
         (equal * '((x y) &key z))
@@ -428,7 +447,21 @@
   (is (match-values (docstring (dref nil '(lambda :docstring "xxx"
                                            :docstring-package :dref)))
         (equal * "xxx")
-        (eq * (find-package :dref)))))
+        (eq * (find-package :dref))))
+  (when (equal (when-alien-docstrings-p/reader) '(and))
+    (with-test ("foreign-type")
+      (is (match-values (docstring (dref 'foo 'foreign-type))
+            (equal * "plain")
+            (eq * nil)))
+      (is (match-values (docstring (dref 'foo '(foreign-type :struct)))
+            (equal * "struct")
+            (eq * nil)))
+      (is (match-values (docstring (dref 'foo '(foreign-type :union)))
+            (equal * "union")
+            (eq * nil)))
+      (is (match-values (docstring (dref 'foo '(foreign-type :enum)))
+            (equal * "enum")
+            (eq * nil))))))
 
 
 ;;;; TEST-SOURCE-LOCATION

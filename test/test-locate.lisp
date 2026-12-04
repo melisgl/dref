@@ -50,6 +50,7 @@
   (test-locate/class)
   (test-locate/structure)
   (test-locate/condition)
+  (test-locate/foreign-type)
   (test-locate/declaration)
   (test-locate/restart)
   (test-locate/asdf-system)
@@ -491,6 +492,18 @@
     (dref 'foo '(condition 1)))
   (is (eq (resolve (xref 'my-error 'condition))
           (find-class 'my-error))))
+
+(deftest test-locate/foreign-type ()
+  #+sbcl
+  (progn
+    (check-ref (dref 'foo 'foreign-type) 'foo 'foreign-type)
+    (check-ref (dref 'foo '(foreign-type :struct)) 'foo '(foreign-type :struct))
+    (check-ref (dref 'foo '(foreign-type :union)) 'foo '(foreign-type :union))
+    (check-ref (dref 'foo '(foreign-type :enum)) 'foo '(foreign-type :enum))
+    (signals (locate-error)
+      (dref "xxx" 'foreign-type))
+    (signals (locate-error :pred "Bad argument")
+      (dref 'foo '(foreign-type junk)))))
 
 (deftest test-locate/declaration ()
   (check-ref (dref 'test-declaration 'declaration)

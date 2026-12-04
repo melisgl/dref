@@ -88,8 +88,7 @@
     :vop :define-vop
     :source-transform :define-source-transform
     :ir1-convert :def-ir1-translator
-    :declaration declaim
-    :alien-type :define-alien-type))
+    :declaration declaim))
 
 ;;; This may return dspecs that correspond to known definition types
 ;;; if a user defined a locative type for any of

@@ -72,7 +72,7 @@
    #:define-restart #:definitions #:defstruct* #:docstring #:dref
    #:dref-apropos #:dref-locative #:dref-locative-args
    #:dref-locative-type #:dref-name #:dref-origin #:dtype
-   #:dtypep #:function #:generic-function #:lambda
+   #:dtypep #:foreign-type #:function #:generic-function #:lambda
    #:lisp-locative-types #:locate #:locate-error
    #:locative #:locative-aliases #:locative-args
    #:locative-type #:locative-types #:macro

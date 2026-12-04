@@ -994,6 +994,7 @@
   (type locative)
   (class locative)
   (structure locative)
+  (foreign-type locative)
   (declaration locative))
 
 
@@ -1118,6 +1119,95 @@
   (sb-one-source-location (dref-name dref) :structure)
   #-sbcl
   (swank-source-location* (resolve dref) (dref-name dref) 'structure))
+
+
+;;;; FOREIGN-TYPE locative
+
+(define-locative-type (foreign-type &optional kind) ()
+  "Refers to a foreign type in the host implementation's FFI. KIND may
+  be NIL (the default, for plain or typedef-like foreign types) or one
+  of :STRUCT, :UNION, and :ENUM.
+
+  > __Warning__: This is an experimental feature.
+
+  Currently, only SBCL (`SB-ALIEN`) is supported.
+
+  - Most foreign types (including all defined with
+    SB-ALIEN:DEFINE-ALIEN-TYPE) have no arglists; and ARGLIST returns
+    NIL, NIL for them. Some built-in types do have arglists and
+    ARGLIST supports them:
+
+      ```common-lisp
+      (arglist (dref 'sb-alien:integer 'foreign-type))
+      => (&OPTIONAL (SB-ALIEN::BITS SB-VM:N-WORD-BITS))
+      => :DEFTYPE
+      ```
+
+  - DOCSTRING returns the DOCUMENTATION of the foreign type. Note that
+    SBCL supports docstrings and DOCUMENTATION for alien types only
+    since 2.6.12.
+
+  - SOURCE-LOCATION is implemented.")
+
+(define-lookup foreign-type (symbol locative-args)
+  (unless (and (symbolp symbol)
+               (let ((kind (first locative-args)))
+                 (unless (member kind '(nil :struct :union :enum))
+                   (locate-error "Bad argument ~S for ~A: ~
+                                   It is not among ~S."
+                                 kind 'kind '(nil :struct :union :enum)))
+                 #+sbcl
+                 (not (member (sb-int:info :alien-type (or kind :kind)
+                                           symbol)
+                              '(nil :unknown)))
+                 #-sbcl nil))
+    (locate-error))
+  (%make-dref symbol foreign-type
+              ;; Normalize (FOREIGN-TYPE NIL) to FOREIGN-TYPE.
+              (if (equal locative-args '(nil))
+                  ()
+                  locative-args)))
+
+(defmethod map-definitions-of-name (fn name (locative-type (eql 'foreign-type)))
+  (dolist (locative '(foreign-type (foreign-type :struct)
+                      (foreign-type :union) (foreign-type :enum)))
+    (when-let (dref (dref name locative nil))
+      (funcall fn dref))))
+
+(defmethod arglist* ((dref foreign-type-dref))
+  #+sbcl
+  (when (null (dref-locative-args dref))
+    (when-let (translator (sb-int:info :alien-type :translator
+                                       (dref-name dref)))
+      (values (arglist translator) :deftype))))
+
+(defmethod docstring* ((dref foreign-type-dref))
+  #+sbcl
+  (when-let (doc-type '#.(find-symbol "ALIEN-TYPE" "SB-ALIEN"))
+    (documentation* (foreign-type-documentation-name
+                     (dref-name dref)
+                     (first (dref-locative-args dref)))
+                    doc-type)))
+
+#+sbcl
+(defun foreign-type-documentation-name (name kind)
+  (ecase kind
+    ((nil) name)
+    ((:struct) `(sb-alien:struct ,name))
+    ((:union) `(sb-alien:union ,name))
+    ((:enum) `(sb-alien:enum ,name))))
+
+(defmethod source-location* ((dref foreign-type-dref))
+  #+sbcl
+  (let ((kind (first (dref-locative-args dref))))
+    (sb-one-source-location (dref-name dref) :alien-type
+                            :description (ecase kind
+                                           ((nil) ())
+                                           ((:struct) '(sb-alien:struct))
+                                           ((:union) '(sb-alien:union))
+                                           ((:enum) '(sb-alien:enum)))))
+  #-sbcl
+  '(:error "Don't know how to find the source location of foreign types."))
 
 
 ;;;; DECLARATION locative
@@ -1502,19 +1592,21 @@
   "This locative type allows PAX to work in a limited way with
   definition types it doesn't know. UNKNOWN definitions come from
   DEFINITIONS, which uses SWANK/BACKEND:FIND-DEFINITIONS. The
-  following examples show PAX stuffing the Swank
-  dspec `(:DEFINE-ALIEN-TYPE DOUBLE-FLOAT)` into an UNKNOWN locative
-  on SBCL.
+  following examples show PAX stuffing the Swank `:DEFOPTIMIZER` and
+  DECLAIM dspecs into an UNKNOWN locative on SBCL.
 
-  ```cl-transcript (:dynenv dref-std-env)
-  (definitions 'double-float)
-  ==> (#<DREF DOUBLE-FLOAT CLASS>
-  -->  #<DREF DOUBLE-FLOAT (UNKNOWN (:DEFINE-ALIEN-TYPE DOUBLE-FLOAT))>)
+  ```common-lisp
+  (dref:definitions 'print)
+  ==> (#<DREF PRINT FUNCTION>
+  -->  #<DREF PRINT (UNKNOWN (:DEFOPTIMIZER PRINT SB-C:DERIVE-TYPE))>
+  -->  #<DREF PRINT (UNKNOWN
+  -->                (DECLAIM PRINT
+  -->                         SB-C:DEFKNOWN))>)
   ```
 
-  ```cl-transcript (:dynenv dref-std-env)
-  (dref 'double-float '(unknown (:define-alien-type double-float)))
-  ==> #<DREF DOUBLE-FLOAT (UNKNOWN (:DEFINE-ALIEN-TYPE DOUBLE-FLOAT))>
+  ```common-lisp
+  (dref 'print '(unknown (:defoptimizer print sb-c:derive-type)))
+  ==> #<DREF PRINT (UNKNOWN (:DEFOPTIMIZER PRINT SB-C:DERIVE-TYPE))>
   ```
 
   ARGLIST and DOCSTRING return NIL for UNKNOWNs, but SOURCE-LOCATION

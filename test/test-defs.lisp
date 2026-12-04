@@ -251,3 +251,27 @@
 (defparameter *failure-on-setf-arglist*
   (and (not (alexandria:featurep :sbcl))
        'failure))
+
+
+(eval-when (:compile-toplevel :load-toplevel :execute)
+  (defun when-alien-docstrings-p/reader ()
+    #+sbcl
+    (if (eq (nth-value 1 (find-symbol "ALIEN-TYPE" "SB-ALIEN"))
+            :external)
+        '(and)
+        '(or))
+    #-sbcl
+    '(or)))
+
+#+sbcl
+(sb-alien:define-alien-type foo sb-alien:int
+  #+#.(dref-test::when-alien-docstrings-p/reader) "plain")
+#+sbcl
+(sb-alien:define-alien-type nil (sb-alien:struct foo (x sb-alien:int))
+  #+#.(dref-test::when-alien-docstrings-p/reader) "struct")
+#+sbcl
+(sb-alien:define-alien-type nil (sb-alien:union foo (x sb-alien:int))
+  #+#.(dref-test::when-alien-docstrings-p/reader) "union")
+#+sbcl
+(sb-alien:define-alien-type nil (sb-alien:enum foo (x 1))
+  #+#.(dref-test::when-alien-docstrings-p/reader) "enum")
