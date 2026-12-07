@@ -32,7 +32,8 @@
    #:define-symbol-locative-type #:definition-properties
    #:definition-property #:delete-definition-properties
    #:delete-definition-property #:docstring* #:dref-class
-   #:dtype-dref #:function-dref #:generic-function-dref
+   #:dtype-dref #:foreign-type-dref
+   #:function-dref #:generic-function-dref
    #:lambda-dref #:locate-error #:locative-args
    #:locative-dref #:locative-subtype-p #:locative-type
    #:locative-type-direct-subs

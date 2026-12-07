@@ -1661,6 +1661,8 @@
   "**[for Types and Declarations][ @typelike-locatives]**"
   (type-dref class)
   (class-dref class)
+  (structure-dref class)
+  (foreign-type-dref class)
   (declaration-dref class)
   "**[for the Condition System][ @condition-system-locatives]**"
   (condition-dref class)
