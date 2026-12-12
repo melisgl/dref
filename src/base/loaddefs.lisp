@@ -6,17 +6,21 @@
 
 (in-package :cl)
 
-(autoload:autoload dref-ext:make-source-location "dref/full" :arglist
-                   "(&key dref::file file-position dref::buffer dref::buffer-position dref::snippet)"
-                   :docstring
-                   "Make a Swank source location. The ultimate reference is
+(autoload:autoload
+ dref-ext:make-source-location
+ "dref/full"
+ :arglist
+ "(&key dref::file file-position dref::buffer dref::buffer-position dref::snippet)"
+ :docstring "Make a Swank source location. The ultimate reference is
   `slime-goto-source-location` in `slime.el`. When SNIPPET is
   provided, the match nearest to FILE-POSITION is determined (see the
   Elisp `slime-isearch` and SOURCE-LOCATION-ADJUSTED-FILE-POSITION).")
 
-(autoload:autoload dref-ext:source-location-adjusted-file-position
-                   "dref/full" :arglist "(dref::location)" :docstring
-                   "Return the actual file position LOCATION points to allowing for
+(autoload:autoload
+ dref-ext:source-location-adjusted-file-position
+ "dref/full"
+ :arglist "(dref::location)"
+ :docstring "Return the actual file position LOCATION points to allowing for
   some deviation from the raw SOURCE-LOCATION-FILE-POSITION, which is
   adjusted by searching for the nearest occurrence of
   SOURCE-LOCATION-SNIPPET in the file. The file is read using the same
@@ -31,48 +35,70 @@
   `slime-location-offset`, supporting only file positions and
   non-partial matching of snippets.")
 
-(autoload:autoload dref-ext:source-location-buffer "dref/full" :arglist
-                   "(dref::location)" :docstring
-                   "Return the name of the Emacs buffer of the [defining form][clhs] or
+(autoload:autoload
+ dref-ext:source-location-buffer
+ "dref/full"
+ :arglist "(dref::location)"
+ :docstring
+ "Return the name of the Emacs buffer of the [defining form][clhs] or
   NIL if there is no such Emacs buffer.")
 
-(autoload:autoload dref-ext:source-location-buffer-position "dref/full"
-                   :arglist "(dref::location)" :docstring
-                   "Return the position of the [defining form][clhs] in
+(autoload:autoload
+ dref-ext:source-location-buffer-position
+ "dref/full"
+ :arglist "(dref::location)"
+ :docstring "Return the position of the [defining form][clhs] in
   SOURCE-LOCATION-BUFFER or NIL if it's not available. The first
   position is 1.")
 
-(autoload:autoload dref-ext:source-location-file "dref/full" :arglist
-                   "(dref::location)" :docstring
-                   "Return the name of the file of the [defining form][clhs].
+(autoload:autoload
+ dref-ext:source-location-file
+ "dref/full"
+ :arglist "(dref::location)"
+ :docstring "Return the name of the file of the [defining form][clhs].
   This may be NIL, for example, if LOCATION is of a [defining
   form][clhs] that was entered at the REPL, or compiled in the
   `*slime-scratch*` buffer.")
 
-(autoload:autoload dref-ext:source-location-file-position "dref/full"
-                   :arglist "(dref::location)" :docstring
-                   "Return the file position of the [defining form][clhs] or NIL
+(autoload:autoload
+ dref-ext:source-location-file-position
+ "dref/full"
+ :arglist "(dref::location)"
+ :docstring "Return the file position of the [defining form][clhs] or NIL
   if it's not available. The first position is 0.")
 
-(autoload:autoload dref-ext:source-location-p "dref/full" :arglist
-                   "(dref::object)" :docstring
-                   "See if OBJECT is a source location object.")
+(autoload:autoload
+ dref-ext:source-location-p
+ "dref/full"
+ :arglist "(dref::object)"
+ :docstring "See if OBJECT is a source location object.")
 
-(autoload:autoload dref-ext:source-location-snippet "dref/full" :arglist
-                   "(dref::location)" :docstring
-                   "Return the [defining form][clhs] or a prefix of it as a string or NIL
+(autoload:autoload
+ dref-ext:source-location-snippet
+ "dref/full"
+ :arglist "(dref::location)"
+ :docstring
+ "Return the [defining form][clhs] or a prefix of it as a string or NIL
   if it's not available.")
 
-(autoload:autoload dref::ensure-dref-loaded "dref/full" :arglist "nil")
+(autoload:autoload
+ dref::ensure-dref-loaded
+ "dref/full"
+ :arglist "nil")
 
-(autoload:autoload dref:accessor-slot-definition "dref/full" :arglist
-                   "(dref:dref)" :docstring
-                   "Return the CLOSER-MOP:SLOT-DEFINITION object corresponding to DREF,
+(autoload:autoload
+ dref:accessor-slot-definition
+ "dref/full"
+ :arglist "(dref:dref)"
+ :docstring
+ "Return the CLOSER-MOP:SLOT-DEFINITION object corresponding to DREF,
   which may denote a READER, a WRITER or an ACCESSOR.")
 
-(autoload:autoload dref:definitions "dref/full" :arglist
-                   "(dref::name &key (dref:dtype t) (sort t))" :docstring
-                   "List all definitions of NAME that are of DTYPE as [DREFs][class].
+(autoload:autoload
+ dref:definitions
+ "dref/full"
+ :arglist "(dref::name &key (dref:dtype t) (sort t))"
+ :docstring "List all definitions of NAME that are of DTYPE as [DREFs][class].
 
   Just as `(DREF NAME LOCATIVE)` returns the canonical definition, the
   DREF-NAMEs of returned by DEFINITIONS may be different from NAME:
@@ -98,10 +124,12 @@
 
   Can be extended via MAP-DEFINITIONS-OF-NAME.")
 
-(autoload:autoload dref:dref-apropos "dref/full" :arglist
-                   "(dref::name &key package dref::external-only dref::case-sensitive (dref:dtype t) (sort t))"
-                   :docstring
-                   "Return a list of [DREF][class]s corresponding to existing
+(autoload:autoload
+ dref:dref-apropos
+ "dref/full"
+ :arglist
+ "(dref::name &key package dref::external-only dref::case-sensitive (dref:dtype t) (sort t))"
+ :docstring "Return a list of [DREF][class]s corresponding to existing
   definitions that match the various arguments. First, `(DREF-APROPOS
   NIL)` lists all definitions in the running Lisp and maybe more (e.g.
   [MGL-PAX:CLHS][locative]). Arguments specify how the list of
@@ -190,8 +218,11 @@
   Can be extended via MAP-DEFINITIONS-OF-TYPE and
   MAP-DEFINITIONS-OF-NAME.")
 
-(autoload:autoload dref:dtypep "dref/full" :arglist "(dref:dref dref:dtype)"
-                   :docstring "See if DREF is of DTYPE.
+(autoload:autoload
+ dref:dtypep
+ "dref/full"
+ :arglist "(dref:dref dref:dtype)"
+ :docstring "See if DREF is of DTYPE.
 
   - _[Atomic locatives][@locative]_: If DTYPE is a @LOCATIVE-TYPE,
     then it matches definitions with that locative type and its
