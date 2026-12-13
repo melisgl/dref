@@ -1717,6 +1717,8 @@ based on the `DOC-TYPE` argument of [`CL:DOCUMENTATION`][c5ae].
 
 - \[locative\] **LAMBDA** *\&KEY ARGLIST ARGLIST-TYPE DOCSTRING DOCSTRING-PACKAGE FILE FILE-POSITION SNIPPET \&ALLOW-OTHER-KEYS*
 
+    - This is a [`PSEUDO`][943a] locative type.
+
     A [pseudo locative type][c340] that carries its
     [`ARGLIST`][e6bd], [`DOCSTRING`][affc] and [`SOURCE-LOCATION`][32da] in the locative itself. See
     [`MAKE-SOURCE-LOCATION`][3bdc] for the description of `FILE`, [`FILE-POSITION`][6f95], and

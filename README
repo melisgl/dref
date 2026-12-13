@@ -1315,6 +1315,8 @@ based on the DOC-TYPE argument of CL:DOCUMENTATION.
 
 - [locative] LAMBDA &KEY ARGLIST ARGLIST-TYPE DOCSTRING DOCSTRING-PACKAGE FILE FILE-POSITION SNIPPET &ALLOW-OTHER-KEYS
 
+    - This is a PSEUDO locative type.
+
     A pseudo locative type that carries its
     ARGLIST, DOCSTRING and SOURCE-LOCATION in the locative itself. See
     MAKE-SOURCE-LOCATION for the description of FILE, FILE-POSITION, and
