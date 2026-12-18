@@ -1564,6 +1564,12 @@
     (locate-error "The name ~S is not NIL." name))
   (%make-dref name lambda locative-args))
 
+(defmethod map-definitions-of-name (fn name (locative-type (eql 'lambda)))
+  (declare (ignorable fn name)))
+
+(defmethod map-definitions-of-type (fn (locative-type (eql 'lambda)))
+  (declare (ignorable fn)))
+
 (defmethod arglist* ((dref lambda-dref))
   (let ((arglist (getf (dref-locative-args dref) :arglist '%not-there))
         (arglist-type (getf (dref-locative-args dref) :arglist-type t)))
